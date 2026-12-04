@@ -18,7 +18,7 @@ const ProfilePage = ({ currentUser, onLogout }) => {
         }
 
         try {
-            const response = await AuthService.deleteUser(currentUser.username);
+            const response = await AuthService.deleteUser();
 
             if (response.status === 200) {
                 onLogout();
@@ -28,7 +28,7 @@ const ProfilePage = ({ currentUser, onLogout }) => {
             console.error('Error deleting account:', error);
             alert('Unable to delete account. Please try again.');
         }
-    }, [currentUser, navigate, onLogout]);
+    }, [navigate, onLogout]);
 
     return (
         <div className="profile-container">

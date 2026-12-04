@@ -2,26 +2,49 @@ import axios from 'axios';
 
 const API_URL = 'http://localhost:8080/api';
 
+const client = axios.create({
+    baseURL: API_URL,
+    withCredentials: true,
+});
+
+client.interceptors.request.use(async (config) => {
+    if (!['get', 'head', 'options'].includes((config.method || 'get').toLowerCase())) {
+        if (!document.cookie.includes('XSRF-TOKEN=')) {
+            await client.get('/csrf');
+        }
+        const token = document.cookie
+            .split('; ')
+            .find((part) => part.startsWith('XSRF-TOKEN='))
+            ?.split('=')[1];
+        if (token) {
+            config.headers['X-XSRF-TOKEN'] = decodeURIComponent(token);
+        }
+    }
+    return config;
+});
+
 class AuthService {
-    async register(username, password) {
-        const response = await axios.post(API_URL + '/register', {
-            username,
-            password,
-        });
-        return response;
+    register(username, password) {
+        return client.post('/register', { username, password });
     }
 
-    async login(username, password) {
-        const response = await axios.post(API_URL + '/login', {
-            username,
-            password,
-        });
-        return response;
+    login(username, password) {
+        return client.post('/login', { username, password });
     }
-    async deleteUser(username) {
-        const response = await axios.delete(API_URL + '/delete', { data: { username } });
-        return response;
+
+    account() {
+        return client.get('/account');
+    }
+
+    logout() {
+        return client.post('/logout');
+    }
+
+    deleteUser() {
+        return client.delete('/account');
     }
 }
 
-export default new AuthService();
+const authService = new AuthService();
+
+export default authService;

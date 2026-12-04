@@ -21,7 +21,23 @@ const RegisterForm = () => {
                 navigate('/login');
             }
         } catch (error) {
-            setError('Username already exists');
+            const status = error.response?.status;
+            const validationErrors = error.response?.data?.validationErrors || {};
+            if (status === 409) {
+                setError('Username already exists');
+            } else if (validationErrors.password && password.length < 8) {
+                setError('Password must be at least 8 characters long.');
+            } else if (validationErrors.password && password.length > 100) {
+                setError('Password must be no longer than 100 characters.');
+            } else if (validationErrors.username) {
+                setError('Username must be between 3 and 50 characters long.');
+            } else if (Object.keys(validationErrors).length > 0) {
+                setError('Please check your details and try again.');
+            } else if (!error.response) {
+                setError('Registration service is unavailable. Please try again.');
+            } else {
+                setError('Registration failed. Please try again.');
+            }
         }
     };
 
@@ -57,7 +73,7 @@ const RegisterForm = () => {
                     </div>
 
                     {error && (
-                        <div className="error-message">{error}</div>
+                        <div className="error-message" role="alert">{error}</div>
                     )}
 
                     <button type="submit" className="primary-btn">

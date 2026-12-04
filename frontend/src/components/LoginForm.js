@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import AuthService from '../services/auth.service';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 
 const LoginForm = (props) => {
     const [username, setUsername] = useState('');
@@ -9,6 +9,7 @@ const LoginForm = (props) => {
     const [error, setError] = useState(null);
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -19,7 +20,7 @@ const LoginForm = (props) => {
 
             if (response.status === 200) {
                 props.onLogin(response.data);
-                navigate('/profile');
+                navigate(location.state?.from?.pathname || '/profile', { replace: true });
             }
         } catch (error) {
             setError('Invalid username or password');
