@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const client = axios.create({ baseURL: 'http://localhost:8080/api', withCredentials: true });
+const client = axios.create({ baseURL: '/api', withCredentials: true });
 client.interceptors.request.use(async (config) => {
     if (!['get', 'head', 'options'].includes((config.method || 'get').toLowerCase())) {
         if (!document.cookie.includes('XSRF-TOKEN=')) await client.get('/csrf');
